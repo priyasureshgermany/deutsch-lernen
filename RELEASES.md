@@ -1,5 +1,10 @@
 # Releases
 
+## 1.67.0 — 2026-12-02
+- Startseite: a „☆ Startseite“ button in every section's label row (next to „Test“ in A1 / B1, top right in Üben) makes that section the welcome page – one at a time; tap it again (★) to remove it
+- With a Startseite, the app opens on a welcome page: „Willkommen, Name!“, the section and its main parts as big buttons – A1 / B1: Übungen · Test; Themen, Wörter, Gespräche, Briefe, Hören: Liste · Karten; Grammatik: Regeln · Satzbau-Test; Sätze: Alltagssätze · Satzbau-Spiel; Üben: Aussprache · Diktat · Verben · Fehlerheft
+- „Überspringen ›“ at the bottom right opens the app as before; start.js (shared by all sections) places the star and taps the section's own button for the chosen part
+
 ## 1.66.2 — 2026-11-18
 - 👁 Aufrufe counted too few: the installed app starts at index.html, so its openings went to /deutsch-lernen/index.html, and the counter read only /deutsch-lernen. Now every opening – website or installed app, with or without ?u= – is counted as /deutsch-lernen, and the counter adds the older ones from both addresses
 - the pill also shows this month: „1.234 Aufrufe · 56 im November“ – the month number starts again at 0 on the 1st

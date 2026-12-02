@@ -72,6 +72,26 @@ nav button[aria-selected="true"]{background:var(--c);color:#fff}
 @media (prefers-reduced-motion:reduce){#plan.pop{animation:none}}
 #pld{width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow-y:auto;margin:max(12px,6vh) auto auto;padding:14px 16px 14px;border:1px solid var(--line);border-radius:16px;background:var(--paper);color:var(--ink);box-shadow:0 12px 40px rgba(0,0,0,.35)}
 #pld::backdrop{background:rgba(10,14,24,.45)}
+/* Startseite: the welcome page of the section with the ★ */
+.welcome{position:fixed;inset:0;z-index:60;background:var(--paper);color:var(--ink);display:flex;align-items:center;justify-content:center;overflow-y:auto;
+ padding:calc(env(safe-area-inset-top,0px) + 24px) 20px calc(env(safe-area-inset-bottom,0px) + 88px)}
+.welcome[hidden]{display:none}
+.wbox{width:min(480px,100%);text-align:center}
+.whi{margin:0 0 4px;font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;font-size:22px}
+.whi span{color:var(--b1)}
+.wsub{margin:0 0 26px;color:var(--muted);font-size:15px}
+.wsec{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:20px}
+.wsec h2{margin:0;font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:26px}
+.wic{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#fff;flex:none}
+.wic svg{width:24px;height:24px}
+.wgo{display:grid;gap:12px;grid-template-columns:repeat(2,1fr)}
+.wgo button{touch-action:manipulation;font:inherit;font-size:18px;font-weight:800;padding:22px 12px;border-radius:18px;border:2px solid var(--c);background:transparent;color:var(--ink);
+ display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer}
+.wgo button .e{font-size:34px;line-height:1}
+.wgo button:hover,.wgo button:focus-visible{background:var(--c);color:#fff}
+.wnote{margin:22px 0 0;font-size:13px;color:var(--muted)}
+.wskip{touch-action:manipulation;position:fixed;right:calc(env(safe-area-inset-right,0px) + 16px);bottom:calc(env(safe-area-inset-bottom,0px) + 16px);
+ font:inherit;font-size:15px;font-weight:700;padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
 .plst{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:14px;background:var(--surface);margin-bottom:6px}
 .plst .f{font-size:28px;line-height:1}
 .plst b{font-size:22px;font-family:"Bricolage Grotesque",system-ui,sans-serif}
@@ -257,6 +277,16 @@ nav .i{display:none}
  <div class="mrow" data-keep="1" id="visR" hidden><button id="vis" class="fsb vis" type="button" title="So oft wurde die App geöffnet (GoatCounter, anonym)" aria-label="Aufrufe der App"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg><span id="visN"></span></button></div>
  </div></header>
 <main id="stage"></main>
+<div id="welcome" class="welcome" hidden role="dialog" aria-modal="true" aria-labelledby="weh">
+ <div class="wbox">
+  <p class="whi" id="whi"></p>
+  <p class="wsub">Womit möchtest du heute anfangen?</p>
+  <div class="wsec"><span class="wic" id="wic" aria-hidden="true"></span><h2 id="weh"></h2></div>
+  <div class="wgo" id="wgo"></div>
+  <p class="wnote">★ Startseite – ändern oder entfernen mit dem Stern oben im Bereich.</p>
+ </div>
+ <button type="button" class="wskip" id="wskip">Überspringen ›</button>
+</div>
 <dialog id="updd" aria-labelledby="upddh" aria-describedby="upddp">
  <div class="ui" aria-hidden="true">✨</div>
  <h2 id="upddh">Neue Version verfügbar</h2>
@@ -320,7 +350,7 @@ nav .i{display:none}
 <script src="translate.js"></script>
 <script src="me.js"></script>
 <script>
-const APP_VERSION = "1.66.2";
+const APP_VERSION = "1.67.0";
 const MODULES = { a1: "a1.html", b1: "b1.html", themen: "themen.html", woerter: "woerter.html", grammatik: "grammatik.html", gespraeche: "alltag.html?t=dialog", briefe: "alltag.html?t=brief", hoeren: "alltag.html?t=hoeren", saetze: "grammatik.html?t=saetze", ueben: "ueben.html" };
 const stage = document.getElementById("stage");
 const tabs = [...document.querySelectorAll("nav button")];
@@ -355,7 +385,7 @@ function show(m){
     stage.appendChild(f);
     frames[m] = f;
     countSection(m, f.title);
-    f.addEventListener("load", () => sendRate(f));
+    f.addEventListener("load", () => { f.dataset.ready = "1"; sendRate(f); });
   }
   for(const k in frames) frames[k].hidden = k !== m;
   /* a page in full screen (game, test, cards) must not keep the bars away on another tab;
@@ -650,6 +680,57 @@ pld.addEventListener("click", e => { const r = pld.getBoundingClientRect();
 document.addEventListener("visibilitychange", () => { if(!document.hidden) drawPlan(); });
 setInterval(drawPlan, 60000);
 drawPlan();
+
+/* Startseite: one section can be the welcome page (dl:start), chosen with the
+   ☆ in its label row (start.js). The app then opens on a page with that
+   section's main parts as big buttons; „Überspringen“ leaves the app as it
+   always opens. A part is a view of the page ("ueben:dik") or a button the
+   page taps itself ({dlOpen: selector}; "a||b": the first that is there). */
+const WELCOME = {
+  a1: [["📘", "Übungen"], ["📝", "Test", ".tz-entry"]],
+  b1: [["📘", "Übungen"], ["📝", "Test", ".tz-entry"]],
+  themen: [["📋", "Liste"], ["🃏", "Karten", ".fc-open"]],
+  woerter: [["📋", "Liste"], ["🃏", "Karten", ".fc-open"]],
+  gespraeche: [["📋", "Liste"], ["🃏", "Karten", ".fc-open"]],
+  briefe: [["📋", "Liste"], ["🃏", "Karten", ".fc-open"]],
+  hoeren: [["📋", "Liste"], ["🃏", "Karten", ".fc-open"]],
+  grammatik: [["📖", "Regeln"], ["🧩", "Satzbau-Test", ".sb-ticon"]],
+  saetze: [["💬", "Alltagssätze"], ["🧩", "Satzbau-Spiel", ".sb-card .sb-btn.main||.sb-card"]],
+  ueben: [["🎙️", "Aussprache", ":aus"], ["✍️", "Diktat", ":dik"], ["🔁", "Verben", ":verb"], ["📒", "Fehlerheft", ":fehl"]]
+};
+const welcome = document.getElementById("welcome"), wgo = document.getElementById("wgo");
+const startTab = () => { const m = store("dl:start") || ""; return WELCOME[m] ? m : ""; };
+function tellStart(k){ try{ frames[k].contentWindow.postMessage({ dlStartIs: startTab() === k }, location.origin); }catch(e){} }
+addEventListener("message", e => {
+  if(e.origin !== location.origin || !e.data || !(e.data.dlStar || e.data.dlStarReady)) return;
+  const k = Object.keys(frames).find(x => frames[x].contentWindow === e.source);
+  if(!k) return;
+  if(e.data.dlStar) store("dl:start", startTab() === k ? "" : k);
+  for(const x in frames) tellStart(x);
+});
+function openPart(m, part){
+  welcome.hidden = true;
+  if(part && part[0] === ":"){ show(m + part); return; }
+  show(m);
+  if(!part) return;
+  const f = frames[m], ask = () => { try{ f.contentWindow.postMessage({ dlOpen: part }, location.origin); }catch(e){} };
+  if(f.dataset.ready) ask(); else f.addEventListener("load", ask, { once: true });
+}
+function drawWelcome(m){
+  const tab = tabs.find(t => t.dataset.m === m), name = vorname();
+  welcome.style.setProperty("--c", getComputedStyle(tab).getPropertyValue("--c").trim() || "var(--b1)");
+  document.getElementById("whi").innerHTML = "Willkommen" + (name ? ", <span>" + esc(name) + "</span>" : " zurück") + "!";
+  document.getElementById("wic").innerHTML = tab.querySelector(".i").innerHTML;
+  document.getElementById("weh").textContent = tab.querySelector(".l").textContent;
+  wgo.innerHTML = WELCOME[m].map(([e, l, part], i) => '<button type="button" data-i="' + i + '"><span class="e" aria-hidden="true">' + e + "</span>" + l + "</button>").join("");
+  wgo.onclick = ev => { const b = ev.target.closest("[data-i]"); if(b) openPart(m, WELCOME[m][b.dataset.i][2]); };
+  welcome.hidden = false;
+  wgo.querySelector("button").focus();
+}
+document.getElementById("wskip").onclick = () => { welcome.hidden = true; };
+welcome.addEventListener("keydown", e => { if(e.key === "Escape") welcome.hidden = true; });
+/* every time the app starts */
+if(startTab()) drawWelcome(startTab());
 
 /* Tempo for every section's read-aloud: one button at the top instead of one
    in each section. A speedometer for normal, a snail for slow; the sections
