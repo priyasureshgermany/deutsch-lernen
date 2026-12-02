@@ -67,9 +67,9 @@ function Pruefung(o){
  const ov=document.createElement("div");ov.className="tz";ov.hidden=true;ov.setAttribute("role","region");ov.setAttribute("aria-label","Modelltest");
  ov.innerHTML=`<div class="tz-top"><b class="tz-title"></b><span class="tz-time" hidden></span><span class="sp"></span><button type="button" class="tz-pause" aria-label="Pause" title="Pause" hidden>❚❚</button><button type="button" class="tz-x" aria-label="Schließen">✕</button></div><div class="tz-body"></div><div class="tz-dock" hidden></div>`;
  o.mount.appendChild(ov);
- /* A part's tabs and its „abgeben“ live in a bar at the bottom (test.css puts
-    the top bar there too on a phone), within reach of the thumb. Each time
-    the body is drawn they move down there; anything else empties the bar. */
+ /* A part's tabs and its „abgeben“ live in a bar at the bottom, within reach
+    of the thumb; the clock, ❚❚ and ✕ stay at the top. Each time the body is
+    drawn they move down there; anything else empties the bar. */
  const dockEl=ov.querySelector(".tz-dock");
  function dock(){dockEl.textContent="";const t=body.querySelector(".tz-tabs"),h=body.querySelector('[data-go="handin"]');
   /* the pressed tab already says which part: the button only says „Abgeben“ */
