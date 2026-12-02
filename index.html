@@ -352,7 +352,7 @@ nav .i{display:none}
 <script src="translate.js"></script>
 <script src="me.js"></script>
 <script>
-const APP_VERSION = "1.69.0";
+const APP_VERSION = "1.70.0";
 const MODULES = { a1: "a1.html", b1: "b1.html", themen: "themen.html", woerter: "woerter.html", grammatik: "grammatik.html", gespraeche: "alltag.html?t=dialog", briefe: "alltag.html?t=brief", hoeren: "alltag.html?t=hoeren", saetze: "grammatik.html?t=saetze", ueben: "ueben.html" };
 const stage = document.getElementById("stage");
 const tabs = [...document.querySelectorAll("nav button")];
@@ -684,8 +684,8 @@ setInterval(drawPlan, 60000);
 drawPlan();
 
 /* Start: every time the app opens, a calm first page – A1 or B1, then
-   Übungen (the section as always) or Test (its Modelltests, opened by the
-   page tapping its own „Test“: {dlOpen}, start.js). */
+   Übungen (the section as always) or Test (its Modelltests: {dlTest}). Tests
+   opened here lead back here when they are left ({dlBackToStart}). */
 const LEVELS = [["a1", "telc · Start Deutsch 1"], ["b1", "telc · DTZ"]];
 const welcome = document.getElementById("welcome"), wgo = document.getElementById("wgo");
 const tabOf = m => tabs.find(t => t.dataset.m === m);
@@ -694,7 +694,7 @@ function openPart(m, part){
   welcome.hidden = true;
   show(m);
   if(!part) return;
-  const f = frames[m], ask = () => { try{ f.contentWindow.postMessage({ dlOpen: part }, location.origin); }catch(e){} };
+  const f = frames[m], ask = () => { try{ f.contentWindow.postMessage({ dlTest: "start" }, location.origin); }catch(e){} };
   if(f.dataset.ready) ask(); else f.addEventListener("load", ask, { once: true });
 }
 /* m = "": the two levels; "a1" / "b1": Übungen and Test */
@@ -709,7 +709,7 @@ function drawWelcome(m){
     document.getElementById("weh").textContent = tabOf(m).querySelector(".l").textContent;
     document.getElementById("wsub").textContent = "Womit möchtest du anfangen?";
     wgo.innerHTML = '<button type="button" data-part=""><span class="e" aria-hidden="true">📘</span>Übungen</button>'
-      + '<button type="button" data-part=".tz-entry"><span class="e" aria-hidden="true">📝</span>Test</button>';
+      + '<button type="button" data-part="test"><span class="e" aria-hidden="true">📝</span>Test</button>';
   }else{
     document.getElementById("wsub").textContent = "Welche Prüfung möchtest du üben?";
     wgo.innerHTML = LEVELS.map(([k, sub]) => '<button type="button" class="lvl" data-lv="' + k + '" style="--c:' + colorOf(k) + '" aria-label="' + tabOf(k).querySelector(".l").textContent + '"><b>' + k.toUpperCase() + "</b><small>" + sub + "</small></button>").join("");
@@ -718,6 +718,11 @@ function drawWelcome(m){
   welcome.hidden = false;
 }
 document.getElementById("wback").onclick = () => drawWelcome("");
+addEventListener("message", e => {
+  if(e.origin !== location.origin || !e.data || !e.data.dlBackToStart) return;
+  const k = Object.keys(frames).find(x => frames[x].contentWindow === e.source);
+  drawWelcome(LEVELS.some(([m]) => m === k) ? k : "");
+});
 drawWelcome("");
 
 /* Tempo for every section's read-aloud: one button at the top instead of one

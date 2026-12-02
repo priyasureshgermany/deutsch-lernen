@@ -75,7 +75,7 @@ function Pruefung(o){
   /* the pressed tab already says which part: the button only says „Abgeben“ */
   if(t)dockEl.appendChild(t);if(h){h.setAttribute("aria-label",h.textContent.replace(" ›",""));h.textContent="Abgeben ›";dockEl.appendChild(h.closest(".tz-row")||h)}
   dockEl.hidden=!dockEl.children.length}
- const body=ov.querySelector(".tz-body"),title=ov.querySelector(".tz-title"),clock=ov.querySelector(".tz-time"),pauseB=ov.querySelector(".tz-pause");
+ const body=ov.querySelector(".tz-body"),title=ov.querySelector(".tz-title"),clock=ov.querySelector(".tz-time"),pauseB=ov.querySelector(".tz-pause"),xB=ov.querySelector(".tz-x");
  new MutationObserver(dock).observe(body,{childList:true});
  const button=document.createElement("button");button.type="button";button.className="tz-open";
  button.title="Modelltest mit Punkten";button.setAttribute("aria-label","Modelltest mit Punkten");button.innerHTML=ICON+"<span>Test</span>";
@@ -88,6 +88,10 @@ function Pruefung(o){
   t=r?`Modelltest pausiert: ${test(r.tid).title} – weitermachen`:`Modelltests: ${o.tests.length} Prüfungen mit Zeit und Punkten`;
   entry.classList.toggle("paused",!!r);entry.title=t;entry.setAttribute("aria-label",t)};
  let run=null,timer=0,view="home";
+ /* from: "start" when the app's start page opened the tests – leaving them
+    goes back there, never to the practice page underneath. reviewFrom: the
+    page the Auswertung was opened from, so ‹ returns there. */
+ let from="",reviewFrom="home";
  const test=id=>o.tests.find(t=>t.id===id);
  /* Every test keeps its own progress (RUN:<id>) until all its Prüfungsteile are done,
     so you can do Hören today and Lesen another day – in any test, in any order.
@@ -104,7 +108,9 @@ function Pruefung(o){
   return {run:r,last:l,st,n:st.filter(x=>x==="done").length,all:st.every(x=>x==="done"),begun:!!r||!!l}}
  const toShell=on=>{try{if(parent!==window)parent.postMessage({dlCards:on},location.origin)}catch(e){}};
  /* the app switched tabs: away → pause the clock; back and still open → full screen again */
- addEventListener("message",e=>{if(e.origin!==location.origin||!e.data||!("dlShown" in e.data))return;
+ /* the app's start page: „Test“ */
+addEventListener("message",e=>{if(e.origin===location.origin&&e.data&&e.data.dlTest){from=e.data.dlTest;open()}});
+addEventListener("message",e=>{if(e.origin!==location.origin||!e.data||!("dlShown" in e.data))return;
   if(!e.data.dlShown){if(!ov.hidden&&view==="section")pause(true)}else if(!ov.hidden)toShell(true)});
  const ans=(si,p,i)=>run.ans[si+"."+p+"."+i];
 
@@ -145,8 +151,21 @@ function Pruefung(o){
   if(run.si!=null){run.t0=null;run.paused=true;save();showPause()}else choose()}
  function restart(id){store.set(RUN+":"+id,null);store.set(K+":last:"+id,null);
   const all=store.get(RES)||{};delete all[id];store.set(RES,all);start(id)}
- function close(){if(view==="section")pause(true);stopAudio();clearInterval(timer);ov.hidden=true;document.body.classList.remove("testing");toShell(false);label()}
- function setTop(t,showClock){title.textContent=t;clock.hidden=!showClock;pauseB.hidden=!showClock}
+ function close(){if(view==="section")pause(true);stopAudio();clearInterval(timer);ov.hidden=true;document.body.classList.remove("testing");toShell(false);label();
+  if(from==="start")try{parent.postMessage({dlBackToStart:true},location.origin)}catch(e){}from=""}
+ /* ✕ / ‹ goes one page back: a running Teil → its pause page → all tests;
+    a Teil's intro or the Auswertung → the test's page → all tests; only from
+    all tests does it leave the tests. */
+ function up(){
+  if(view==="section"){pause();return}
+  if(view==="pause"){home();return}
+  if(view==="intro"){choose();return}
+  if(view==="review"){reviewFrom==="choose"&&run?choose():home();return}
+  if(view==="choose"){home();return}
+  close()}
+ function setTop(t,showClock){title.textContent=t;clock.hidden=!showClock;pauseB.hidden=!showClock;
+  /* all tests: ✕ leaves; every other page: ‹ one page back */
+  const top=view==="home";xB.textContent=top?"✕":"‹";xB.setAttribute("aria-label",top?"Schließen":"Zurück");xB.title=top?"Schließen":"Zurück"}
  /* the mark of one Prüfungsteil for the chips: "15 / 20" or the DTZ level */
  function chipMark(s,i){const x=s&&s.rows.find(r=>r.si===i);if(!x)return "";return x.pend?"noch bewerten":num(x.a)+"/"+num(x.m)+(x.lv?" · "+x.lv:x.ok?" ✓":"")}
  function home(){view="home";clearInterval(timer);tint(null);setTop("Modelltests "+o.level,false);
@@ -187,7 +206,7 @@ function Pruefung(o){
   if(t.sections.every((_,i)=>run.secDone[i])){finish();return}
   setTop(t.title,false);const any=t.sections.some((_,i)=>run.secDone[i]);let s=null;
   if(any){const l=lastOf(run.tid);if(l)try{s=score(l)}catch(e){}}
-  body.innerHTML=`<div class="tz-pad">${strip()}<p class="tz-lead">Wähle einen Prüfungsteil – die Reihenfolge bestimmst du. Du kannst auch nur einen Teil machen und den Rest später: mit ✕ schließen, später „Weitermachen“.</p>
+  body.innerHTML=`<div class="tz-pad">${strip()}<p class="tz-lead">Wähle einen Prüfungsteil – die Reihenfolge bestimmst du. Du kannst auch nur einen Teil machen und den Rest später: mit ‹ zurück, später „Weitermachen“.</p>
    ${t.sections.map((x,i)=>{const dn=run.secDone[i],mins=x.parts.reduce((a,p,j)=>a+Math.round(partMs(i,j)/60000),0),m=dn?chipMark(s,i):"";
     return `<div class="tz-card tz-sk sk-${skOf(x)}${dn?" done":""}"><div class="tz-h"><b>${dn?"✓ ":""}${esc(x.de)}</b><span>${num(secPts(x)*o.scale.factor)} Punkte</span></div>
      <div class="tz-sub">${x.parts.map(p=>esc(tabName(p))).join(" · ")} · ${mins} Minuten</div>
@@ -580,11 +599,11 @@ const EDIT=new Set();
 
  /* ---- input ---- */
  ov.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
-  if(b.classList.contains("tz-x")){close();return}   /* a running Teil pauses */
+  if(b.classList.contains("tz-x")){up();return}
   if(b.classList.contains("tz-pause")){pause();return}
   if(b.dataset.start){start(b.dataset.start);return}
   if(b.dataset.sec!=null){sectionIntro(+b.dataset.sec);return}
-  if(b.dataset.review){review(b.dataset.review,true);return}
+  if(b.dataset.review){reviewFrom=view;review(b.dataset.review,true);return}
   if(b.dataset.resume){resume(b.dataset.resume);return}
   if(b.dataset.restart){const t=test(b.dataset.restart);
    if(confirm(`${t.title} neu beginnen? Was du in diesem Test schon gemacht hast, wird gelöscht.`))restart(t.id);return}

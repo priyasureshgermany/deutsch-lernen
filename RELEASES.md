@@ -1,5 +1,10 @@
 # Releases
 
+## 1.70.0 — 2026-12-02
+- Modelltests: the button in the top corner goes one page back (‹) instead of closing everything – a running Teil → its pause page → all tests; a Teil's intro or the Auswertung → the test's page → all tests
+- only on the page with all tests is it ✕: tests opened from the start page go back to the start page (A1 / B1 · Übungen · Test), never to the Übungen page; tests opened from inside Übungen go back to Übungen
+- start.js is gone: the start page asks the section to open its tests directly
+
 ## 1.69.0 — 2026-12-02
 - A classic start every time the app opens: „Willkommen, Name!“ and two big buttons, A1 (telc · Start Deutsch 1) and B1 (telc · DTZ); then Übungen (the section as before) or Test (its Modelltests), and „‹ Andere Prüfung“ to go back
 - no „Überspringen“ any more, and the ☆ Startseite stars in the sections are gone – the start page is the same for everyone

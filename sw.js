@@ -2,7 +2,7 @@
    Every page is served from one cache, which nothing replaces on its own:
    installing a newer worker only adds files that are missing. The Update
    button in the top bar clears the cache and reloads. */
-const VERSION = "1.69.0";
+const VERSION = "1.70.0";
 const CACHE = "deutsch-lernen-shell";
 
 const FILES = [
@@ -18,7 +18,6 @@ const FILES = [
   "./schreiben.js",
   "./speak.js",
   "./hilfe.js",
-  "./start.js",
   "./test.js",
   "./test.css",
   "./test-a1.js",
