@@ -1,5 +1,9 @@
 # Releases
 
+## 1.69.0 — 2026-12-02
+- A classic start every time the app opens: „Willkommen, Name!“ and two big buttons, A1 (telc · Start Deutsch 1) and B1 (telc · DTZ); then Übungen (the section as before) or Test (its Modelltests), and „‹ Andere Prüfung“ to go back
+- no „Überspringen“ any more, and the ☆ Startseite stars in the sections are gone – the start page is the same for everyone
+
 ## 1.68.1 — 2026-12-02
 - Modelltests: the clock, ❚❚ Pause and ✕ Schließen are back at the top on the phone too; only the part tabs and „Abgeben ›“ stay in the bar at the bottom (now clear of the iPhone's home bar)
 
