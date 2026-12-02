@@ -65,9 +65,18 @@ function Pruefung(o){
  /* B1 became the DTZ format: runs and results of the old telc-B1 tests no longer fit – start fresh once */
  if(o.scale.dtz&&store.get(K+":fmt")!=="dtz"){store.set(RUN,null);store.set(RES,null);o.tests.forEach(t=>{store.set(K+":last:"+t.id,null);store.set(RUN+":"+t.id,null)});store.set(K+":fmt","dtz")}
  const ov=document.createElement("div");ov.className="tz";ov.hidden=true;ov.setAttribute("role","region");ov.setAttribute("aria-label","Modelltest");
- ov.innerHTML=`<div class="tz-top"><b class="tz-title"></b><span class="tz-time" hidden></span><span class="sp"></span><button type="button" class="tz-pause" aria-label="Pause" title="Pause" hidden>❚❚</button><button type="button" class="tz-x" aria-label="Schließen">✕</button></div><div class="tz-body"></div>`;
+ ov.innerHTML=`<div class="tz-top"><b class="tz-title"></b><span class="tz-time" hidden></span><span class="sp"></span><button type="button" class="tz-pause" aria-label="Pause" title="Pause" hidden>❚❚</button><button type="button" class="tz-x" aria-label="Schließen">✕</button></div><div class="tz-body"></div><div class="tz-dock" hidden></div>`;
  o.mount.appendChild(ov);
+ /* A part's tabs and its „abgeben“ live in a bar at the bottom (test.css puts
+    the top bar there too on a phone), within reach of the thumb. Each time
+    the body is drawn they move down there; anything else empties the bar. */
+ const dockEl=ov.querySelector(".tz-dock");
+ function dock(){dockEl.textContent="";const t=body.querySelector(".tz-tabs"),h=body.querySelector('[data-go="handin"]');
+  /* the pressed tab already says which part: the button only says „Abgeben“ */
+  if(t)dockEl.appendChild(t);if(h){h.setAttribute("aria-label",h.textContent.replace(" ›",""));h.textContent="Abgeben ›";dockEl.appendChild(h.closest(".tz-row")||h)}
+  dockEl.hidden=!dockEl.children.length}
  const body=ov.querySelector(".tz-body"),title=ov.querySelector(".tz-title"),clock=ov.querySelector(".tz-time"),pauseB=ov.querySelector(".tz-pause");
+ new MutationObserver(dock).observe(body,{childList:true});
  const button=document.createElement("button");button.type="button";button.className="tz-open";
  button.title="Modelltest mit Punkten";button.setAttribute("aria-label","Modelltest mit Punkten");button.innerHTML=ICON+"<span>Test</span>";
  /* The entry: a small pill next to the exam's name, apart from the practice tools. */
@@ -200,7 +209,7 @@ function Pruefung(o){
  function tick(){if(!run||run.si==null||run.t0==null)return;const now=Date.now(),k=pk(run.si,run.cur);
   run.left[k]-=now-run.t0;run.t0=now;save();
   clock.textContent=fmt(run.left[k]);clock.classList.toggle("low",run.left[k]<60000);
-  const tb=body.querySelector(`.tz-tabs [data-part="${run.cur}"] small`);if(tb)tb.textContent=fmt(run.left[k]);
+  const tb=ov.querySelector(`.tz-tabs [data-part="${run.cur}"] small`);if(tb)tb.textContent=fmt(run.left[k]);
   if(run.left[k]<=0)partUp()}
  function partUp(){const p=test(run.tid).sections[run.si].parts[run.cur];stopAudio();
   run.left[pk(run.si,run.cur)]=0;run.done[pk(run.si,run.cur)]=true;nextPart(`Die Zeit für ${tabName(p)} ist um. Deine Antworten wurden abgegeben.`)}

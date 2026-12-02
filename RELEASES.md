@@ -1,5 +1,9 @@
 # Releases
 
+## 1.68.0 — 2026-12-02
+- Modelltests on the phone: all controls at the bottom, within reach of the thumb – the bar with the section, the clock, ❚❚ Pause and ✕ Schließen, and above it the part tabs (Teil 1 · Teil 2 …, with their time) and „Abgeben ›“ for the part on screen
+- on a computer the top bar stays at the top; the part tabs and „Abgeben“ sit in the bottom bar there too
+
 ## 1.67.0 — 2026-12-02
 - Startseite: a „☆ Startseite“ button in every section's label row (next to „Test“ in A1 / B1, top right in Üben) makes that section the welcome page – one at a time; tap it again (★) to remove it
 - With a Startseite, the app opens on a welcome page: „Willkommen, Name!“, the section and its main parts as big buttons – A1 / B1: Übungen · Test; Themen, Wörter, Gespräche, Briefe, Hören: Liste · Karten; Grammatik: Regeln · Satzbau-Test; Sätze: Alltagssätze · Satzbau-Spiel; Üben: Aussprache · Diktat · Verben · Fehlerheft
