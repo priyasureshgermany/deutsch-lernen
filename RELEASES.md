@@ -1,5 +1,8 @@
 # Releases
 
+## 1.68.1 — 2026-12-02
+- Modelltests: the clock, ❚❚ Pause and ✕ Schließen are back at the top on the phone too; only the part tabs and „Abgeben ›“ stay in the bar at the bottom (now clear of the iPhone's home bar)
+
 ## 1.68.0 — 2026-12-02
 - Modelltests on the phone: all controls at the bottom, within reach of the thumb – the bar with the section, the clock, ❚❚ Pause and ✕ Schließen, and above it the part tabs (Teil 1 · Teil 2 …, with their time) and „Abgeben ›“ for the part on screen
 - on a computer the top bar stays at the top; the part tabs and „Abgeben“ sit in the bottom bar there too

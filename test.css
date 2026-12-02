@@ -31,7 +31,7 @@ body.testing{overflow:hidden}
 .tz-body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 .tz-pad{max-width:780px;margin:0 auto;padding:14px}
 /* the bottom bar: the part's tabs and „abgeben“ */
-.tz-dock{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;border-top:1px solid var(--line);background:var(--paper)}
+.tz-dock{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--paper)}
 .tz-dock[hidden]{display:none}
 .tz-dock .tz-tabs{flex:1 1 0;min-width:0;margin:0;gap:5px}
 .tz-dock .tz-tabs button{padding:6px 9px;font-size:13px}
@@ -275,11 +275,3 @@ table.tz-tab{display:table;width:100%}.tz-tab tbody{display:table-row-group}.tz-
 .lv-leicht{--lvc:#1a8f4c}.lv-mittel{--lvc:#c77d00}.lv-schwer{--lvc:#b3261e}
 .tz-card.tz-test.lv-leicht,.tz-card.tz-test.lv-mittel,.tz-card.tz-test.lv-schwer{border-left:5px solid var(--lvc)}
 .tz-card.tz-test.wip{border-left-width:5px}
-/* on a phone the controls (time, ❚❚, ✕) move to the bottom as well */
-@media (max-width:760px),(pointer:coarse){
- .tz-top{order:3;border-bottom:none;border-top:1px solid var(--line);padding:8px 14px calc(8px + env(safe-area-inset-bottom,0px))}
- .tz[data-sk] .tz-top{border-bottom:none;border-top:4px solid var(--acc)}
- .tz-dock{order:2}
- .tz-body{padding-top:env(safe-area-inset-top,0px);padding-bottom:16px}
- .tz-pause,.tz-x{width:44px;height:44px}
-}
